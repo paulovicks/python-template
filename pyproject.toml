@@ -3,18 +3,20 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "project-template"
+name = "python-template"
 version = "0.1.0"
 description = "Generic Python template for scripts, CLI tools, and GUI apps"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pyside6>=6.12.1",
+]
 
 [project.scripts]
-project_cli = "project_template.main:main"
+project-cli = "project_template.cli:main"
 
 [project.gui-scripts]
-project_gui = "project_template.main:main"
+project-gui = "project_template.gui:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/project-template"]
@@ -22,27 +24,59 @@ packages = ["src/project-template"]
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "pyright>=1.1.390",
 ]
 
 [tool.ruff]
 line-length = 88
 target-version = "py313"
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = [
-    "E", "W",   # pycodestyle
-    "F",        # Pyflakes
-    "I",        # isort
-    "UP",       # pyupgrade (enforces modern syntax)
-    "B",        # flake8-bugbear
-    "SIM",      # flake8-simplify
-    "PT",       # flake8-pytest-style
+    "E",             # pycodestyle errors
+    "W",             # pycodestyle warnings
+    "F",                # Pyflakes
+    "I",                   # isort
+    "UP",             # pyupgrade (enforces modern syntax)
+    "B",          # flake8-bugbear
+    "SIM",         # flake8-simplify
+    "PT",      # flake8-pytest-style
     "RUF",      # Ruff-specific rules
-    "TCH",      # flake8-type-checking
-    "PL",       # Pylint subset
+    "TCH",                      # flake8-type-checking
+    "PL",                       # Pylint subset
 ]
+ignore = [
+    "PLR0913",  # Too many arguments (noisy for constructors/callbacks)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "PLR2004",  # Magic values in assertions are normal in tests
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
 
 [tool.mypy]
 python_version = "3.13"
+mypy_path = "src"
 strict = true
 warn_unreachable = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = [
+    "PySide6.*",
+]
+ignore_missing_imports = true
+
+[tool.pyright]
+pythonVersion = "3.13"
+include = ["src", "tests", "scripts"]
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
