@@ -1,3 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "project-template"
+version = "0.1.0"
+description = "Generic Python template for scripts, CLI tools, and GUI apps"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+project-cli = "project-template.main:main"
+
+[project.gui-scripts]
+project-gui = "project-template.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/project-template"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
 [tool.ruff]
 line-length = 88
 target-version = "py313"
