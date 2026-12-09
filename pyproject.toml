@@ -11,10 +11,10 @@ requires-python = ">=3.13"
 dependencies = []
 
 [project.scripts]
-project-cli = "project-template.main:main"
+project_cli = "project_template.main:main"
 
 [project.gui-scripts]
-project-gui = "project-template.main:main"
+project_gui = "project_template.main:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/project-template"]
