@@ -1,141 +1,85 @@
-#!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.13"
-# dependencies = [
-#     "httpx>=0.28.0",
-# ]
-# ///
-"""Brief one-line summary of what this script does.
-
-Optional longer description explaining the script's purpose, inputs,
-outputs, and any environment variables it expects.
-"""
+"""Brief summary of what this module or application does."""
 
 from __future__ import annotations
 
-import argparse
 import logging
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-# Configure module-level logger (never use print() for operational logs)
-logger = logging.getLogger(__name__)
+__all__ = [
+    "AppConfig",
+    "AppResult",
+    "configure_logging",
+    "main",
+    "run",
+]
 
-# Module-level constants in UPPER_SNAKE_CASE
-DEFAULT_ENCODING = "utf-8"
-DEFAULT_TIMEOUT_SECONDS = 30.0
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
 class AppConfig:
-    """Immutable configuration container for the script."""
+    """Shared configuration passed from a CLI, GUI, or test caller."""
 
-    input_path: Path
-    output_path: Path
-    dry_run: bool = False
+    workspace: Path = field(default_factory=Path.cwd)
+    debug: bool = False
 
 
-def parse_args(argv: Sequence[str] | None = None) -> AppConfig:
-    """Parse command-line arguments into a typed configuration object."""
-    parser = argparse.ArgumentParser(
-        description=__doc__.splitlines()[0] if __doc__ else None,
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
-    )
-    parser.add_argument(
-        "-i",
-        "--input",
-        type=Path,
-        required=True,
-        help="Path to the input file.",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=Path("output.txt"),
-        help="Path to the output file.",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Validate inputs without writing changes.",
-    )
-    parser.add_argument(
-        "-v",
-        "--verbose",
-        action="store_true",
-        help="Enable debug logging.",
-    )
+@dataclass(frozen=True, slots=True)
+class AppResult:
+    """Structured outcome returned by core execution."""
 
-    args = parser.parse_args(argv)
+    ok: bool
+    message: str = ""
+    exit_code: int = 0
 
+
+def configure_logging(*, debug: bool = False) -> None:
+    """Configure application-wide logging for scripts, CLIs, or GUIs."""
     logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO,
+        level=logging.DEBUG if debug else logging.INFO,
         format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%S%z",
     )
 
-    return AppConfig(
-        input_path=args.input,
-        output_path=args.output,
-        dry_run=args.dry_run,
-    )
 
+def run(config: AppConfig) -> AppResult:
+    """Core application or workflow logic (UI-agnostic).
 
-def process_file(config: AppConfig) -> int:
-    """Execute core business logic.
-
-    Args:
-        config: Validated application configuration.
-
-    Returns:
-        Number of items processed.
-
-    Raises:
-        FileNotFoundError: If the input file does not exist.
+    Replace or extend this with your CLI command handler, GUI event loop
+    bootstrapper, or script workflow.
     """
-    if not config.input_path.is_file():
-        msg = f"Input file not found: {config.input_path}"
-        raise FileNotFoundError(msg)
+    if not config.workspace.exists():
+        msg = f"Workspace does not exist: {config.workspace}"
+        logger.error("%s", msg)
+        return AppResult(ok=False, message=msg, exit_code=2)
 
-    raw_text = config.input_path.read_text(encoding=DEFAULT_ENCODING)
-    lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
-
-    logger.info("Loaded %d non-empty lines from %s", len(lines), config.input_path)
-
-    if config.dry_run:
-        logger.info("Dry run enabled; skipping write to %s", config.output_path)
-        return len(lines)
-
-    config.output_path.parent.mkdir(parents=True, exist_ok=True)
-    config.output_path.write_text("\n".join(lines) + "\n", encoding=DEFAULT_ENCODING)
-    logger.info("Wrote output to %s", config.output_path)
-
-    return len(lines)
+    logger.debug("Running with workspace=%s", config.workspace)
+    return AppResult(ok=True, message="Completed successfully.", exit_code=0)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Entrypoint returning an explicit POSIX exit code."""
+    """Default entrypoint wired to console or GUI scripts in pyproject.toml."""
+    _ = argv  # Parse CLI args or launch GUI here when wiring a specific interface
+    config = AppConfig()
+    configure_logging(debug=config.debug)
+
     try:
-        config = parse_args(argv)
-        process_file(config)
-    except FileNotFoundError as exc:
-        logger.error("%s", exc)
-        return 2
+        result = run(config)
     except KeyboardInterrupt:
-        logger.warning("Execution interrupted by user.")
+        logger.warning("Interrupted by user.")
         return 130
     except Exception:
-        logger.exception("Unhandled error during execution")
+        logger.exception("Unhandled error")
         return 1
 
-    return 0
+    return result.exit_code
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
