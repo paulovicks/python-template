@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from my_pkg.core import AppConfig, AppResult, configure_logging, run
+from project_template.core import AppConfig, AppResult, configure_logging, run
 
 __all__ = ["AppWindow", "Worker", "main"]
 
@@ -51,7 +51,7 @@ class AppWindow(QMainWindow):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("My App")
+        self.setWindowTitle("Project Template")
 
         self._thread: QThread | None = None
         self._worker: Worker | None = None
