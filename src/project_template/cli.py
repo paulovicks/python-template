@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from my_pkg.core import AppConfig, configure_logging, run
+from project_template.core import AppConfig, configure_logging, run
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

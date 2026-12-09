@@ -85,9 +85,9 @@ uv run ruff check --fix .
 uv run ruff format .
 
 # Run static type checking
-uv run mypy
+uv run mypy .
 # Or, if using pyright:
-# uv run pyright
+# uv run pyright .
 
 # Run test suite
 uv run pytest

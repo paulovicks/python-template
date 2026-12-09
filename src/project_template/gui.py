@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from my_pkg.core import AppConfig, AppResult, configure_logging, run
+from project_template.core import AppConfig, AppResult, configure_logging, run
 
 __all__ = ["AppWindow", "Worker", "main"]
 

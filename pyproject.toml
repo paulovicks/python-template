@@ -19,7 +19,7 @@ project-cli = "project_template.cli:main"
 project-gui = "project_template.gui:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/project-template"]
+packages = ["src/project_template"]
 
 [dependency-groups]
 dev = [
@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.ruff]
-line-length = 88
+line-length = 102
 target-version = "py313"
 src = ["src", "tests", "scripts"]
 
